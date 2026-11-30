@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('add_page') }}" class="btn btn-primary hide-sm"><i data-icon="plus"></i>Add expense</a>
+{% endblock %}
+
+{% block content %}
+<!-- Shown only when there is no data yet -->
+<section class="card hidden" id="welcome">
+  <div class="empty" style="padding:48px 20px">
+    <div class="empty-icon"><i data-icon="wallet"></i></div>
+    <h3>Welcome to your expense tracker</h3>
+    <p>Start by setting this month's allowance and adding what you spend. Or load four months of sample student data to explore every feature.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a href="{{ url_for('add_page') }}" class="btn btn-primary"><i data-icon="plus"></i>Add first expense</a>
+      <a href="{{ url_for('budget_page') }}" class="btn btn-ghost"><i data-icon="target"></i>Set budget</a>
+      <button class="btn btn-ghost" id="loadDemo"><i data-icon="database"></i>Load sample data</button>
+    </div>
+  </div>
+</section>
+
+<div id="dash">
+  <!-- Hero: how much can I spend per day? -->
+  <section class="hero reveal" id="hero">
+    <div>
+      <div class="hero-label" id="heroLabel">Safe to spend per day</div>
+      <div class="hero-figure num" id="heroFigure"><span class="skeleton" style="display:inline-block;width:200px;height:52px"></span></div>
+      <p class="hero-note" id="heroNote">&nbsp;</p>
+      <span class="hero-status none" id="heroStatus">&nbsp;</span>
+    </div>
+    <div>
+      <div class="strip-head">
+        <span><span class="num" id="stripSpent">₹0</span> spent this month</span>
+        <span id="stripBudget"></span>
+      </div>
+      <div class="allowance-strip" id="strip" role="img" aria-label="Budget used by category"></div>
+      <div class="strip-foot"><span id="stripLeft"></span><span id="stripPct"></span></div>
+      <div class="strip-legend" id="stripLegend"></div>
+    </div>
+  </section>
+
+  <!-- Stat tiles -->
+  <section class="grid grid-4 mt">
+    <div class="card stat reveal">
+      <div class="stat-top"><span class="stat-icon"><i data-icon="indian-rupee"></i></span>Spent this month</div>
+      <div class="stat-value num" id="statMonth">—</div>
+      <div class="stat-foot" id="statMonthFoot">&nbsp;</div>
+    </div>
+    <div class="card stat reveal">
+      <div class="stat-top"><span class="stat-icon" style="background:var(--marigold-soft);color:#B87800"><i data-icon="clock"></i></span>Spent today</div>
+      <div class="stat-value num" id="statToday">—</div>
+      <div class="stat-foot" id="statTodayFoot">&nbsp;</div>
+    </div>
+    <div class="card stat reveal">
+      <div class="stat-top"><span class="stat-icon" style="background:var(--sky-soft);color:var(--sky)"><i data-icon="hash"></i></span>Transactions</div>
+      <div class="stat-value num" id="statCount">—</div>
+      <div class="stat-foot" id="statCountFoot">&nbsp;</div>
+    </div>
+    <div class="card stat reveal">
+      <div class="stat-top"><span class="stat-icon" id="statTopIcon"><i data-icon="trophy"></i></span>Highest category</div>
+      <div class="stat-value" id="statTop" style="font-family:var(--font-display)">—</div>
+      <div class="stat-foot" id="statTopFoot">&nbsp;</div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid grid-main mt">
+    <div class="card fill">
+      <div class="card-head">
+        <div><h2>Spending trend</h2><p id="trendSub">Last 30 days</p></div>
+        <div class="right">
+          <div class="segmented" id="trendTabs">
+            <button class="active" data-period="daily">Daily</button>
+            <button data-period="weekly">Weekly</button>
+            <button data-period="monthly">Monthly</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="trendChart" aria-label="Spending trend chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Where it went</h2><p id="donutSub">This month by category</p></div></div>
+      <div class="chart-box donut">
+        <canvas id="catChart" aria-label="Category-wise spending chart"></canvas>
+        <div class="donut-center"><div><span class="num" id="donutTotal">₹0</span><small>this month</small></div></div>
+      </div>
+      <ul class="legend-list" id="catLegend"></ul>
+    </div>
+  </section>
+
+  <section class="grid grid-main mt">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Recent transactions</h2><p>Your latest expenses</p></div>
+        <div class="right"><a href="{{ url_for('expenses_page') }}" class="card-link">View all</a></div>
+      </div>
+      <ul class="tx-list" id="recentList"></ul>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Smart insights</h2><p>What your spending says</p></div>
+        <div class="right"><a href="{{ url_for('reports_page') }}" class="card-link">Full report</a></div>
+      </div>
+      <ul class="insights" id="insightList"></ul>
+    </div>
+  </section>
+
+  <section class="grid grid-main mt">
+    <div class="card fill">
+      <div class="card-head"><div><h2>Monthly overview</h2><p>Spending against budget, last 6 months</p></div></div>
+      <div class="chart-box sm"><canvas id="monthChart" aria-label="Monthly spending bar chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Money-saving ideas</h2><p>Based on your habits</p></div></div>
+      <div class="tips" id="tipList"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

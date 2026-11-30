@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-2" style="align-items:start">
+  <div class="stack">
+    <section class="card reveal">
+      <div class="card-head"><div><h2>Categories</h2><p>8 built-in categories plus your own</p></div></div>
+      <form id="catForm" class="toolbar" novalidate style="margin-bottom:6px;align-items:flex-start">
+        <div class="field" data-field="name" style="flex:1;margin:0">
+          <input class="input" id="catName" maxlength="30" placeholder="New category, e.g. Hostel" aria-label="New category name">
+          <span class="error"></span>
+        </div>
+        <button class="btn btn-primary" type="submit"><i data-icon="plus"></i>Add category</button>
+      </form>
+      <div class="swatches" id="swatches" style="margin:10px 0 18px"></div>
+      <ul class="cat-manage" id="catList"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Appearance</h2></div></div>
+      <div class="set-row">
+        <div class="txt"><h4>Theme</h4><p>Dark mode is easier on the eyes at night.</p></div>
+        <div class="segmented" id="themeSeg">
+          <button data-theme="light"><i data-icon="sun"></i>Light</button>
+          <button data-theme="dark"><i data-icon="moon"></i>Dark</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><div><h2>Your data</h2><p>Saved on this computer in <code>database/expenses.db</code></p></div></div>
+      <div class="set-row">
+        <div class="txt"><h4>Export all expenses</h4><p>Download every expense as a CSV file (opens in Excel or Numbers).</p></div>
+        <a class="btn btn-ghost" href="{{ url_for('export_csv') }}"><i data-icon="download"></i>Export CSV</a>
+      </div>
+      <div class="set-row">
+        <div class="txt"><h4>Monthly report</h4><p>Download this month's report, or open a printable version to save as PDF.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-ghost" href="{{ url_for('export_report', month=current_month) }}"><i data-icon="file-text"></i>CSV</a>
+          <a class="btn btn-ghost" href="{{ url_for('print_report_page', month=current_month) }}" target="_blank" rel="noopener"><i data-icon="printer"></i>PDF</a>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="txt"><h4>Sample data</h4><p>Fill an empty tracker with 4 months of realistic student expenses for a demo.</p></div>
+        <button class="btn btn-ghost" id="demoBtn"><i data-icon="database"></i>Load sample data</button>
+      </div>
+      <div class="set-row">
+        <div class="txt"><h4>Clear all data</h4><p>Delete every expense, budget and custom category. This cannot be undone.</p></div>
+        <button class="btn btn-soft-danger" id="resetBtn"><i data-icon="trash-2"></i>Clear data</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>About this project</h2><p>Computational Thinking and Programming · Semester 1</p></div></div>
+      <p style="margin-bottom:14px">Smart Expense Tracker helps students on a fixed monthly allowance record expenses, see where their money goes and get warned before they overspend.</p>
+      <ul class="cat-manage" style="grid-template-columns:1fr">
+        <li><span class="name">Shreyansh Soumitra</span><span class="count">S26CSEU2418</span></li>
+        <li><span class="name">Kartik Chauhan</span><span class="count">S26CSEU2415</span></li>
+        <li><span class="name">Tanisha</span><span class="count">S26CSEU2307</span></li>
+        <li><span class="name">Harshit Kumar</span><span class="count">S26CSEU2409</span></li>
+        <li><span class="name">Anushka Sinha</span><span class="count">S26CSEU2304</span></li>
+      </ul>
+      <p class="muted" style="font-size:12.5px;margin-top:14px">Built with Python (Flask), SQLite, HTML, CSS, JavaScript and Chart.js. Works fully offline. Tip: press <kbd>N</kbd> on any page to quick-add.</p>
+    </section>
+  </div>
+</div>
+
+<!-- Clear data modal -->
+<div class="modal-backdrop" id="resetModal" aria-hidden="true">
+  <div class="modal sm" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="danger-icon"><i data-icon="trash-2"></i></div>
+    <h3 id="resetTitle" style="font-size:20px">Clear all data?</h3>
+    <p class="muted" style="margin:6px 0 16px">Every expense, budget and custom category will be deleted. Type <strong>DELETE</strong> to confirm.</p>
+    <form id="resetForm" novalidate>
+      <div class="field" data-field="confirm">
+        <input class="input" id="resetInput" placeholder="DELETE" autocomplete="off" aria-label="Type DELETE to confirm">
+        <span class="error"></span>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-danger">Clear everything</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

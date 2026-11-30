@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card notfound">
+  <div class="num">404</div>
+  <h2 style="margin:14px 0 8px">{{ message or "This page does not exist." }}</h2>
+  <p class="muted" style="margin-bottom:20px">Check the address, or head back to your dashboard.</p>
+  <a href="{{ url_for('dashboard_page') }}" class="btn btn-primary"><i data-icon="layout-dashboard"></i>Go to dashboard</a>
+</section>
+{% endblock %}

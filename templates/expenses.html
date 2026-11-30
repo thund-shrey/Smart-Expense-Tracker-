@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="#" class="btn btn-ghost hide-sm" id="exportBtn"><i data-icon="download"></i>Export CSV</a>
+{% endblock %}
+
+{% block content %}
+<section class="card reveal">
+  <div class="toolbar">
+    <div class="search">
+      <i data-icon="search"></i>
+      <input class="input" id="search" type="search" placeholder="Search description, category or payment…" aria-label="Search expenses">
+    </div>
+    <button class="btn btn-ghost" id="toggleFilters" aria-expanded="true"><i data-icon="sliders-horizontal"></i>Filters</button>
+    <a href="{{ url_for('add_page') }}" class="btn btn-primary"><i data-icon="plus"></i>Add</a>
+  </div>
+  <div class="filters" id="filters">
+    <div class="field">
+      <label for="fMonth">Month</label>
+      <input class="input sm" type="month" id="fMonth" max="{{ current_month }}">
+    </div>
+    <div class="field">
+      <label for="fCategory">Category</label>
+      <select class="input sm" id="fCategory"></select>
+    </div>
+    <div class="field">
+      <label for="fPayment">Payment</label>
+      <select class="input sm" id="fPayment">
+        <option value="">All methods</option>
+        {% for m in payment_methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="fStart">From date</label>
+      <input class="input sm" type="date" id="fStart" max="{{ today }}">
+    </div>
+    <div class="field">
+      <label for="fEnd">To date</label>
+      <input class="input sm" type="date" id="fEnd" max="{{ today }}">
+    </div>
+    <div class="field">
+      <label for="fSort">Sort by</label>
+      <select class="input sm" id="fSort">
+        <option value="date_desc">Newest first</option>
+        <option value="date_asc">Oldest first</option>
+        <option value="amount_desc">Highest amount</option>
+        <option value="amount_asc">Lowest amount</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<div class="summary-bar">
+  <span><strong id="resCount">0</strong> expenses</span>
+  <span>Total <strong class="num" id="resTotal">₹0</strong></span>
+  <div class="active-filters" id="activeFilters"></div>
+  <button class="btn btn-sm btn-ghost hidden" id="clearFilters" style="margin-left:auto"><i data-icon="rotate-ccw"></i>Clear filters</button>
+</div>
+
+<div class="table-wrap responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="sortable" data-sort="date">Date<i data-icon="arrow-up-down"></i></th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Payment</th>
+        <th class="sortable" data-sort="amount" style="text-align:right">Amount<i data-icon="arrow-up-down"></i></th>
+        <th class="actions"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td colspan="6"><div class="skeleton" style="height:18px"></div></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="m-list" id="mList"></div>
+<div id="emptyBox"></div>
+
+<div class="pager" id="pager">
+  <span id="pageInfo"></span>
+  <div class="btns">
+    <button class="btn btn-sm btn-ghost" id="prevPage"><i data-icon="chevron-left"></i>Previous</button>
+    <button class="btn btn-sm btn-ghost" id="nextPage">Next<i data-icon="chevron-right"></i></button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/expenses.js') }}"></script>
+{% endblock %}

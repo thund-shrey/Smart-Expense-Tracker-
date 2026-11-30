@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="grid grid-main">
+  <div class="card reveal">
+    <div class="card-head">
+      <div class="cal-head">
+        <button class="icon-btn sm" id="prevMonth" aria-label="Previous month"><i data-icon="chevron-left"></i></button>
+        <h2 id="calTitle">—</h2>
+        <button class="icon-btn sm" id="nextMonth" aria-label="Next month"><i data-icon="chevron-right"></i></button>
+      </div>
+      <div class="right">
+        <button class="btn btn-sm btn-ghost" id="todayBtn"><i data-icon="calendar-check"></i>Today</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calDow"></div>
+    <div class="cal-grid" id="calGrid" style="margin-top:4px"></div>
+    <div class="toolbar" style="margin-top:16px;justify-content:space-between">
+      <div class="cal-legend">
+        <span>Less</span>
+        <span class="scale"><i style="opacity:.1"></i><i style="opacity:.3"></i><i style="opacity:.55"></i><i style="opacity:.85"></i></span>
+        <span>More</span>
+        <span id="targetNote" style="margin-left:10px"></span>
+      </div>
+      <span class="muted" style="font-size:13.5px">Month total <strong class="num" id="calTotal" style="color:var(--text)">₹0</strong></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h2 id="dayTitle">Pick a day</h2><p id="daySub">Tap any date to see what you spent</p></div>
+      <div class="right"><button class="btn btn-sm btn-primary hidden" id="addForDay"><i data-icon="plus"></i>Add</button></div>
+    </div>
+    <ul class="tx-list" id="dayList"></ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

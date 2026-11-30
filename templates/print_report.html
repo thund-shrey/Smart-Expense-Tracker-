@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Report · {{ report.month_label }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("{{ url_for('static', filename='fonts/bricolage-grotesque.woff2') }}") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Instrument Sans"; src: url("{{ url_for('static', filename='fonts/instrument-sans-400.woff2') }}") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Sans"; src: url("{{ url_for('static', filename='fonts/instrument-sans-600.woff2') }}") format("woff2"); font-weight: 600; }
+    * { box-sizing: border-box; }
+    body { font-family: "Instrument Sans", -apple-system, sans-serif; color: #10201F; margin: 0; background: #E9EEED; font-size: 13px; line-height: 1.5; }
+    .page { max-width: 820px; margin: 24px auto; background: #fff; padding: 44px 48px; border-radius: 14px; }
+    h1, h2 { font-family: "Bricolage Grotesque", sans-serif; margin: 0; letter-spacing: -0.01em; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 16px; margin: 28px 0 10px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0C2B2E; padding-bottom: 18px; }
+    .brand { display: flex; gap: 10px; align-items: center; }
+    .mark { width: 36px; height: 36px; border-radius: 10px; background: #F2A516; display: grid; place-items: center; font-weight: 800; font-size: 19px; color: #0C2B2E; }
+    .muted { color: #5B6F6C; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+    .kpi { border: 1px solid #DFE7E5; border-radius: 10px; padding: 12px; }
+    .kpi b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 19px; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11.5px; color: #5B6F6C; font-weight: 600; border-bottom: 1px solid #C9D5D2; padding: 7px 8px; }
+    td { padding: 7px 8px; border-bottom: 1px solid #EEF2F1; }
+    .r { text-align: right; white-space: nowrap; }
+    .bar { height: 7px; background: #EEF2F1; border-radius: 9px; overflow: hidden; }
+    .bar span { display: block; height: 100%; }
+    ul { padding-left: 18px; margin: 0; }
+    li { margin-bottom: 5px; }
+    .status { display: inline-block; padding: 2px 9px; border-radius: 99px; font-weight: 600; font-size: 12px; }
+    .safe { background: #E1F2EE; color: #0B6357; } .warning { background: #FDF1D8; color: #8A5A00; }
+    .exceeded { background: #FBE6E3; color: #B0342A; } .none { background: #EEF2F1; color: #5B6F6C; }
+    .actions { max-width: 820px; margin: 20px auto 0; display: flex; gap: 10px; justify-content: flex-end; }
+    .actions button, .actions a { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 1px solid #C9D5D2; background: #fff; cursor: pointer; text-decoration: none; color: inherit; }
+    .actions .primary { background: #0F7B6C; color: #fff; border-color: #0F7B6C; }
+    .foot { margin-top: 30px; font-size: 11.5px; color: #8A9C99; text-align: center; }
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; padding: 0; max-width: none; border-radius: 0; }
+      .actions { display: none; }
+      h2 { break-after: avoid; }
+      tr { break-inside: avoid; }
+    }
+    @page { size: A4; margin: 16mm; }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <a href="{{ url_for('reports_page', month=report.month) }}">Back to app</a>
+    <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="page">
+    <div class="head">
+      <div class="brand">
+        <div class="mark">₹</div>
+        <div><h1>Monthly expense report</h1><div class="muted">{{ report.month_label }} · Smart Expense Tracker</div></div>
+      </div>
+      <div class="muted" style="text-align:right">Generated<br>{{ generated }}</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span class="muted">Total spending</span><b>{{ inr(report.total) }}</b></div>
+      <div class="kpi"><span class="muted">Transactions</span><b>{{ report.transactions }}</b></div>
+      <div class="kpi"><span class="muted">Average per day</span><b>{{ inr(report.average_daily) }}</b></div>
+      <div class="kpi"><span class="muted">Top category</span><b>{{ report.highest_category.category if report.highest_category else '—' }}</b></div>
+    </div>
+
+    <h2>Budget</h2>
+    {% set b = report.budget %}
+    {% if b.budget %}
+      <p><span class="status {{ b.status }}">{{ b.percent }}% used</span>
+      &nbsp;Budget {{ inr(b.budget) }} · Spent {{ inr(b.spent) }} ·
+      {% if b.remaining >= 0 %}Remaining {{ inr(b.remaining) }}{% else %}Over by {{ inr(-b.remaining) }}{% endif %}</p>
+      <p class="muted" style="margin-top:4px">{{ b.message }}</p>
+    {% else %}
+      <p><span class="status none">No budget set</span></p>
+    {% endif %}
+
+    <h2>Category-wise spending</h2>
+    <table>
+      <thead><tr><th>Category</th><th>Transactions</th><th style="width:34%">Share</th><th class="r">Amount</th></tr></thead>
+      <tbody>
+      {% for c in report.categories %}
+        <tr><td>{{ c.category }}</td><td>{{ c.count }}</td>
+          <td><div class="bar"><span style="width:{{ c.percent }}%;background:{{ c.color }}"></span></div></td>
+          <td class="r">{{ inr(c.total) }} ({{ c.percent }}%)</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No expenses this month.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Month comparison</h2>
+    <table>
+      <thead><tr><th>Month</th><th class="r">Spent</th><th class="r">Budget</th><th class="r">Used</th></tr></thead>
+      <tbody>
+      {% for m in report.comparison %}
+        <tr><td>{{ m.label }}</td><td class="r">{{ inr(m.total) }}</td>
+          <td class="r">{{ inr(m.budget) if m.budget else '—' }}</td>
+          <td class="r">{{ '%.0f%%' % (m.total / m.budget * 100) if m.budget else '—' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Insights</h2>
+    <ul>{% for i in report.insights %}<li>{{ i.text }}</li>{% endfor %}</ul>
+
+    <h2>Money-saving suggestions</h2>
+    <ul>{% for t in report.tips %}<li><strong>{{ t.title }}:</strong> {{ t.text }}</li>{% endfor %}</ul>
+
+    <h2>All expenses ({{ expenses|length }})</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th class="r">Amount</th></tr></thead>
+      <tbody>
+      {% for e in expenses %}
+        <tr><td style="white-space:nowrap">{{ e.date }}</td><td>{{ e.description }}</td><td>{{ e.category }}</td><td>{{ e.payment_method }}</td><td class="r">{{ inr(e.amount) }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No expenses this month.</td></tr>
+      {% endfor %}
+      {% if expenses %}<tr><td colspan="4"><strong>Total</strong></td><td class="r"><strong>{{ inr(report.total) }}</strong></td></tr>{% endif %}
+      </tbody>
+    </table>
+    <div class="foot">Smart Expense Tracker · Computational Thinking and Programming project</div>
+  </div>
+</body>
+</html>

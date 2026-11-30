@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<div class="cal-head">
+  <button class="icon-btn sm" id="prevMonth" aria-label="Previous month"><i data-icon="chevron-left"></i></button>
+  <input class="input sm" type="month" id="monthPicker" value="{{ current_month }}" max="{{ current_month }}" aria-label="Report month" style="width:auto">
+  <button class="icon-btn sm" id="nextMonth" aria-label="Next month"><i data-icon="chevron-right"></i></button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar" style="margin-bottom:16px">
+  <h2 id="reportTitle" style="font-size:22px">Report</h2>
+  <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-ghost btn-sm" id="csvReport" href="#"><i data-icon="download"></i>Download report (CSV)</a>
+    <a class="btn btn-ghost btn-sm" id="printReport" href="#" target="_blank" rel="noopener"><i data-icon="printer"></i>Print / save as PDF</a>
+  </div>
+</div>
+
+<section class="grid grid-4">
+  <div class="card kpi reveal"><div class="label">Total spending</div><div class="value" id="kTotal">—</div><div class="sub" id="kTotalSub">&nbsp;</div></div>
+  <div class="card kpi reveal"><div class="label">Average daily spending</div><div class="value" id="kAvg">—</div><div class="sub" id="kAvgSub">&nbsp;</div></div>
+  <div class="card kpi reveal"><div class="label">Highest spending category</div><div class="value" id="kTop">—</div><div class="sub" id="kTopSub">&nbsp;</div></div>
+  <div class="card kpi reveal"><div class="label">Budget utilization</div><div class="value" id="kBudget">—</div><div class="sub" id="kBudgetSub">&nbsp;</div></div>
+</section>
+
+<section class="grid grid-main mt">
+  <div class="card fill">
+    <div class="card-head"><div><h2>Daily spending</h2><p id="dailySub">Each day of the month</p></div></div>
+    <div class="chart-box"><canvas id="dailyChart" aria-label="Daily spending line chart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Category split</h2><p>Share of total spending</p></div></div>
+    <div class="chart-box" style="height:290px"><canvas id="pieChart" aria-label="Category pie chart"></canvas></div>
+  </div>
+</section>
+
+<section class="grid grid-main mt">
+  <div class="card">
+    <div class="card-head"><div><h2>Category-wise spending</h2><p>Click a category to see its expenses</p></div></div>
+    <div class="table-wrap" style="border:0">
+      <table class="table cat-table">
+        <thead><tr><th>Category</th><th>Transactions</th><th>Share</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="catTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Insights</h2><p>Generated from your data</p></div></div>
+    <ul class="insights" id="insightList"></ul>
+  </div>
+</section>
+
+<section class="grid grid-main mt">
+  <div class="card fill">
+    <div class="card-head"><div><h2>Month comparison</h2><p>Last 6 months against budget</p></div></div>
+    <div class="chart-box sm"><canvas id="compareChart" aria-label="Monthly comparison bar chart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Payment methods</h2><p>How you paid</p></div></div>
+    <div class="cat-bars" id="payBars"></div>
+  </div>
+</section>
+
+<section class="card mt">
+  <div class="card-head"><div><h2>Money-saving suggestions</h2><p>Practical ideas for this month</p></div></div>
+  <div class="tips grid grid-2" id="tipList" style="gap:18px 28px"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

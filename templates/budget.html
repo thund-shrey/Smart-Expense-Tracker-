@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<input class="input sm" type="month" id="monthPicker" value="{{ current_month }}" aria-label="Choose month" style="width:auto">
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-form">
+  <div class="stack">
+    <section class="card reveal">
+      <div class="card-head"><div><h2 id="budgetTitle">Budget</h2><p id="budgetSub">&nbsp;</p></div></div>
+      <div class="budget-hero">
+        <div>
+          <div id="alertBox"></div>
+          <div style="margin-top:20px">
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px">
+              <span class="muted">Budget used</span><strong class="num" id="pctText">0%</strong>
+            </div>
+            <div class="meter lg" id="bigMeter"><span></span></div>
+            <div class="thresholds"><span>₹0</span><span>80% warning</span><span id="maxLabel">—</span></div>
+          </div>
+          <div class="budget-figures">
+            <div><span>Budget</span><strong id="fBudget">—</strong></div>
+            <div><span>Spent</span><strong id="fSpent">—</strong></div>
+            <div><span id="fRemainLabel">Remaining</span><strong id="fRemain">—</strong></div>
+          </div>
+        </div>
+        <div class="ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="84"></circle>
+            <circle class="ring-fg" id="ring" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="527.8"></circle>
+          </svg>
+          <div class="ring-center"><div><span class="num" id="ringPct">0%</span><small id="ringSub">used</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Category-wise use of budget</h2><p>How much of your budget each category has taken</p></div></div>
+      <div class="cat-bars" id="catBars"></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><div><h2>Set monthly budget</h2><p>Usually your monthly allowance</p></div></div>
+      <form id="budgetForm" novalidate>
+        <div class="field" data-field="month">
+          <label for="bMonth">Month</label>
+          <input class="input" type="month" id="bMonth" name="month" value="{{ current_month }}">
+          <span class="error"></span>
+        </div>
+        <div class="field" data-field="amount">
+          <label for="bAmount">Budget amount</label>
+          <div class="input-wrap amount-wrap">
+            <span class="prefix">₹</span>
+            <input class="input amount-input" type="number" id="bAmount" name="amount" min="1" step="1" inputmode="numeric" placeholder="10000">
+          </div>
+          <span class="error"></span>
+        </div>
+        <div class="quick-amounts" id="quickAmounts">
+          <button type="button" data-v="5000">₹5,000</button>
+          <button type="button" data-v="8000">₹8,000</button>
+          <button type="button" data-v="10000">₹10,000</button>
+          <button type="button" data-v="15000">₹15,000</button>
+          <button type="button" data-v="20000">₹20,000</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="saveBudget"><i data-icon="check"></i>Save budget</button>
+        <p class="muted" style="font-size:12.5px;margin-top:10px">If a month has no budget, your last saved budget is used automatically. You get a warning at 80% and a critical alert above 100%.</p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Last 6 months</h2><p>Spent against budget</p></div></div>
+      <div class="cat-bars" id="history"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/budget.js') }}"></script>
+{% endblock %}

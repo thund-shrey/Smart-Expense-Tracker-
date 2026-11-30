@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · {{ app_name }}</title>
+  <meta name="description" content="Smart Expense Tracker — track your monthly allowance, budget and spending.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    // Apply the saved theme before the page paints (prevents a white flash in dark mode)
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("set-theme") ||
+          (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+</head>
+<body data-page="{{ page }}">
+<div class="app">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a href="{{ url_for('dashboard_page') }}" class="brand">
+      <div class="brand-mark">₹</div>
+      <div>
+        <div class="brand-name">Smart Expense</div>
+        <div class="brand-sub">Tracker for students</div>
+      </div>
+    </a>
+
+    <nav class="nav">
+      <a href="{{ url_for('dashboard_page') }}" class="{{ 'active' if page == 'dashboard' }}"><i data-icon="layout-dashboard"></i>Dashboard</a>
+      <a href="{{ url_for('add_page') }}" class="{{ 'active' if page == 'add' }}"><i data-icon="plus-circle"></i>Add expense</a>
+      <a href="{{ url_for('expenses_page') }}" class="{{ 'active' if page == 'expenses' }}"><i data-icon="list-checks"></i>Expenses</a>
+      <a href="{{ url_for('calendar_page') }}" class="{{ 'active' if page == 'calendar' }}"><i data-icon="calendar-days"></i>Calendar</a>
+      <div class="nav-group">Money</div>
+      <a href="{{ url_for('budget_page') }}" class="{{ 'active' if page == 'budget' }}"><i data-icon="wallet"></i>Budget</a>
+      <a href="{{ url_for('reports_page') }}" class="{{ 'active' if page == 'reports' }}"><i data-icon="chart-pie"></i>Reports &amp; insights</a>
+      <a href="{{ url_for('settings_page') }}" class="{{ 'active' if page == 'settings' }}"><i data-icon="settings"></i>Settings</a>
+    </nav>
+
+    <a href="{{ url_for('budget_page') }}" class="side-budget" id="sideBudget">
+      <div class="side-budget-top"><span>This month</span><strong id="sideBudgetPct">—</strong></div>
+      <div class="meter" id="sideBudgetMeter"><span></span></div>
+      <div class="side-budget-note" id="sideBudgetNote">Loading budget…</div>
+    </a>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============ Main ============ -->
+  <div class="main">
+    <header class="topbar" id="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><i data-icon="menu"></i></button>
+      <div class="topbar-title">
+        <h1>{{ title }}</h1>
+        <p id="todayLabel"></p>
+      </div>
+      <div class="topbar-actions">
+        {% block topbar_actions %}{% endblock %}
+        <div class="dropdown" id="notifDropdown">
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-haspopup="true">
+            <i data-icon="bell"></i><span class="dot hidden" id="notifDot"></span>
+          </button>
+          <div class="dropdown-panel" role="menu">
+            <div class="dropdown-title"><span>Notifications</span><span class="muted" id="notifCount"></span></div>
+            <div id="notifList"><p class="muted" style="padding:10px">Loading…</p></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><i data-icon="moon" id="themeIcon"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Quick add button -->
+{% if page != 'add' %}
+<button class="fab" id="fab" aria-label="Quick add expense"><i data-icon="plus"></i><span class="fab-text">Quick add</span></button>
+{% endif %}
+
+<!-- ============ Expense modal (quick add + edit) ============ -->
+<div class="modal-backdrop" id="expenseModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="expenseModalTitle">Quick add</h3>
+        <p id="expenseModalSub">Record an expense in a few seconds.</p>
+      </div>
+      <button class="icon-btn plain sm" data-close aria-label="Close"><i data-icon="x"></i></button>
+    </div>
+    <form id="expenseForm" novalidate>
+      <input type="hidden" name="expense_id">
+      <div class="field" data-field="amount">
+        <label for="m-amount">Amount</label>
+        <div class="input-wrap amount-wrap">
+          <span class="prefix">₹</span>
+          <input class="input amount-input" id="m-amount" name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0">
+        </div>
+        <span class="error"></span>
+      </div>
+      <div class="field" data-field="description">
+        <label for="m-description">Description</label>
+        <input class="input" id="m-description" name="description" maxlength="120" placeholder="e.g. Coffee with friends" autocomplete="off">
+        <div class="suggestion" id="m-suggestion"><i data-icon="sparkles"></i><span class="sugg-text"></span></div>
+        <span class="error"></span>
+      </div>
+      <div class="row">
+        <div class="field" data-field="category">
+          <label for="m-category">Category</label>
+          <select class="input" id="m-category" name="category"></select>
+          <span class="error"></span>
+        </div>
+        <div class="field" data-field="date">
+          <label for="m-date">Date</label>
+          <input class="input" id="m-date" name="date" type="date" max="{{ today }}">
+          <span class="error"></span>
+        </div>
+      </div>
+      <div class="field" data-field="payment_method">
+        <span class="label">Payment method</span>
+        <input type="hidden" name="payment_method" value="UPI">
+        <div class="segmented lg" id="m-payment">
+          <button type="button" data-value="Cash"><i data-icon="banknote"></i>Cash</button>
+          <button type="button" data-value="UPI" class="active"><i data-icon="smartphone"></i>UPI</button>
+          <button type="button" data-value="Card"><i data-icon="credit-card"></i>Card</button>
+          <button type="button" data-value="Other"><i data-icon="circle-ellipsis"></i>Other</button>
+        </div>
+        <span class="error"></span>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="expenseSubmit">Add expense</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ Confirm modal ============ -->
+<div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+  <div class="modal sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="danger-icon"><i data-icon="trash-2"></i></div>
+    <h3 id="confirmTitle" style="font-size:20px">Delete expense?</h3>
+    <p class="muted" id="confirmText" style="margin:6px 0 20px">This cannot be undone.</p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+  window.APP = { today: "{{ today }}", month: "{{ current_month }}", page: "{{ page }}" };
+</script>
+<script src="{{ url_for('static', filename='js/icons.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
